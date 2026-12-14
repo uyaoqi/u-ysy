@@ -1,0 +1,10 @@
+.git
+.env
+.env.*
+!.env.example
+node_modules
+data/community-content.json
+deployments/cloudflare/node_modules
+deployments/cloudflare/.wrangler
+screenshots
+test

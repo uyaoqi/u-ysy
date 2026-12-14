@@ -7,8 +7,8 @@
     "node": ">=22.9.0"
   },
   "scripts": {
-    "dev": "node --env-file-if-exists=.env server.mjs",
-    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --env-file-if-exists=.env frontend.mjs",
+    "start": "node --env-file-if-exists=.env frontend.mjs",
     "test": "node --test"
   }
 }

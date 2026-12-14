@@ -17,11 +17,11 @@ Cloudflare Workers serve the public site and API. D1 provides durable relational
 
 1. Install this deployment's tooling: `npm install` in this directory.
 2. Create a D1 database with `npx wrangler d1 create u-ysy-content`, then replace `REPLACE_WITH_D1_DATABASE_ID` in `wrangler.jsonc` with the returned ID.
-3. Copy `.dev.vars.example` to `.dev.vars` and set a unique administrator username and password of at least 12 characters. Do not commit `.dev.vars`.
+3. Copy `.dev.vars.example` to `.dev.vars` for local testing. For this site, keep the current administrator username, password, and login path unchanged; enter the existing values into the local vars file and Cloudflare secrets without printing them or committing `.dev.vars`.
 4. Initialize local data with `npm run db:migrate:local`, then run `npm run dev`.
 5. Before publishing, apply migrations with `npm run db:migrate:remote`. Set production credentials with `npx wrangler secret put ADMIN_USERNAME` and `npx wrangler secret put ADMIN_PASSWORD`, then deploy with `npm run deploy`.
 
-The public pages and scripts are served from the repository's shared `public/` source directory; the Worker, schema, and deployment settings remain isolated in this target folder.
+The public pages and scripts are served from the repository's shared `public/` source directory; the Worker, schema, and deployment settings remain isolated in this target folder. Cloudflare serves the frontend and API on one HTTPS origin, so the local `3000/3001` split is not exposed or needed.
 
 ## Migration notes
 

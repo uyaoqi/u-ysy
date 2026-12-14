@@ -1,19 +1,20 @@
-# Deployment targets
+# 时光鸡部署方案
 
-The planned improvements need a persistent backend: administrator editing, public contributions with per-user ownership, article publishing, moderation, and popularity sorting cannot be provided by a static host alone.
+## 按功能选择
 
-| Target | Fit for the planned features | Storage | Recommendation |
+| 方案 | 能否运行账号、管理后台、投稿审核和博客 | 服务形态 | 适用场景 |
 |---|---|---|---|
-| GitHub Pages | Public, read-only static export only. It cannot safely run the admin API, account sessions, or user submissions. | Generated files committed or published by Actions | Optional preview/mirror; not a complete deployment |
-| Cloudflare Pages + Workers | Full application after porting the Node server to the Workers runtime | D1 for accounts, articles, links, ownership, and popularity; R2 only if direct media uploads are added | Recommended managed deployment |
-| Docker on a VPS/cloud server | Full application using the existing Node.js server, with a database-backed upgrade for multi-user content | PostgreSQL for growth; a persistent volume for database and backups | Recommended self-hosted alternative |
+| GitHub Pages | 否，只能发布静态只读预览 | 静态文件 | 展示 UI 或公开内容快照，不作为完整网站 |
+| Cloudflare Workers + D1 | 可以，已有独立 Worker 和数据库迁移 | 全栈托管、单一公网域名 | 推荐的托管方案；支持无服务器部署和持久化数据 |
+| Docker + VPS/云服务器 | 可以，已有前后端容器与持久化卷 | 前端代理 + Node API + JSON 文件 | 希望自托管、控制运行环境的场景；适合单实例 |
+| Vercel / Netlify 等静态托管 | 静态部分可以；动态能力需要独立 API 和数据库 | 前端 + 外部 API | 只有在另行配置持久化后端时才适合完整功能 |
 
-## Feature implications
+## 推荐路径
 
-- The mobile admin sidebar, single sidebar logout button, and separate public pages are frontend changes and work with either full-stack target.
-- Store Markdown source in the database; render it with a restricted Markdown renderer and sanitize generated HTML. Treat image, audio, and video links as external URLs. The requested paste-link workflow does not require file storage.
-- Contributor ownership requires authenticated user accounts and a server-enforced owner ID. A browser-only identity is not sufficient. Public submissions also need an explicit publish/moderation policy and abuse controls.
-- Latest/popular lists require article records and view or ranking data; they should not be maintained as one shared JSON document.
-- GitHub Pages cannot meet the account, ownership, moderation, or editing requirements without a separate API service. Pairing it with a Worker is possible, but adds cross-origin authentication and deployment complexity.
+- 正式公网全栈：使用 [`cloudflare/`](./cloudflare/)，由 Workers 提供前端与 API，D1 保存账号、会话、文章和投稿。这个平台使用单一 HTTPS 域名，不需要暴露 `3000/3001` 两个开发端口。
+- 自托管：使用 [`docker/`](./docker/)，分别运行前端入口和 Node 后端。容器对外提供前端 `3000`；后端 `3001` 只绑定主机回环地址，前端代理 API，避免浏览器跨源登录。
+- 代码展示或静态预览：使用 [`github-pages/`](./github-pages/)。静态站点不能执行后台登录、内容保存、用户注册/投稿、审核和文章统计，因此不是完整生产部署。
 
-`deployments/cloudflare` contains an independent Workers entry point, D1 schema, and Wrangler setup for the dynamic application. `deployments/github-pages` documents a read-only static mirror only. `deployments/docker` documents the self-hosted Node/PostgreSQL direction but is not yet a container build. The root Node.js app remains the local development version.
+前后端分端口只用于本地及 Docker 自托管：前端 `3000`，后端 `3001`。不要将后端端口开放给公网；在 Cloudflare 等托管平台上由同源路由接管请求。
+
+每种部署文件相互隔离，便于选择一种方案发布；共享的 `public/` 仅作为前端源文件，不把某种部署配置混进其他方案。

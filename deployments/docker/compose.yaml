@@ -1,0 +1,49 @@
+services:
+  backend:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile
+    command: ["node", "server.mjs"]
+    restart: unless-stopped
+    env_file:
+      - ../../.env
+    environment:
+      HOST: 0.0.0.0
+      PORT: "3001"
+      NODE_ENV: production
+    volumes:
+      - site-data:/app/data
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-3001}:3001"
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3001/api/health').then((r) => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+  frontend:
+    build:
+      context: ../..
+      dockerfile: deployments/docker/Dockerfile
+    command: ["node", "frontend.mjs"]
+    restart: unless-stopped
+    depends_on:
+      backend:
+        condition: service_healthy
+    environment:
+      ADMIN_PATH: ${ADMIN_PATH:-/studio}
+      BACKEND_ORIGIN: http://backend:3001
+      BACKEND_PORT: "3001"
+      FRONTEND_HOST: 0.0.0.0
+      FRONTEND_PORT: "3000"
+      START_BACKEND: "false"
+      NODE_ENV: production
+    ports:
+      - "${FRONTEND_BIND_ADDRESS:-0.0.0.0}:${FRONTEND_PORT:-3000}:3000"
+
+volumes:
+  site-data:

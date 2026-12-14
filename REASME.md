@@ -6,9 +6,11 @@
 - 管理登录：[打开内容工作室](https://probable-halibut-r4jjvpvvpq9qhpvqr-3000.app.github.dev/studio)
 - 后台模块：`/studio/home-card`、`/studio/visibility`、`/studio/navigation`、`/studio/recommendations`、`/studio/friends`、`/studio/blog`、`/studio/submissions`
 - 独立前台页面：`/navigation`、`/recommendations`、`/friends`、`/blog`、`/contribute`
-- 服务端口：`3000`，绑定 `0.0.0.0`，Codespaces 端口可见性为 `Public`。
+- 前端端口：`3000`，绑定 `0.0.0.0`，Codespaces 端口可见性为 `Public`；后端 API：`3001`，仅绑定 `127.0.0.1`，由前端同源代理转发。
 
 如果 Codespace 停止或重启，端口链接会暂时不可用。在 VS Code 运行 **“Start 时光鸡网站”** 任务，或执行 `npm run dev`。各后台模块要求管理员登录；未登录访问会跳转至 `/studio`。
+
+首页和公开页面增加了吸顶毛玻璃导航、随滚动收缩标题、弹性导航指示线、边缘渐隐、搜索展开，以及手机端双阈值水滴插画下拉刷新；全部图形均为 SVG，尊重减少动态效果设置。
 
 ## 后台模块
 

@@ -19,6 +19,7 @@ const iconPaths = {
 };
 
 const palette = ["tone-sage", "tone-peach", "tone-lilac", "tone-blue"];
+let refreshInProgress = false;
 const icon = (name, className = "") => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
@@ -193,13 +194,138 @@ function renderFriendCards(items) {
 }
 
 function initHeaderInteractions() {
+  const topbar = document.querySelector(".topbar");
+  const nav = topbar?.querySelector(".top-nav");
+  let positionNavIndicator = () => {};
+  if (topbar && nav) {
+    const activePath = location.pathname.replace(/\/+$/, "") || "/";
+    const activeLink = [...nav.querySelectorAll("a")].find((link) => {
+      const linkPath = new URL(link.href).pathname.replace(/\/+$/, "") || "/";
+      return linkPath === activePath || linkPath !== "/" && activePath.startsWith(`${linkPath}/`);
+    });
+    activeLink?.setAttribute("aria-current", "page");
+    const indicator = document.createElement("span");
+    indicator.className = "top-nav-indicator";
+    indicator.setAttribute("aria-hidden", "true");
+    nav.append(indicator);
+    positionNavIndicator = () => {
+      if (!activeLink) return;
+      const navRect = nav.getBoundingClientRect();
+      const linkRect = activeLink.getBoundingClientRect();
+      indicator.style.setProperty("--indicator-x", `${linkRect.left - navRect.left + nav.scrollLeft}px`);
+      indicator.style.setProperty("--indicator-width", `${linkRect.width}px`);
+      indicator.classList.add("is-ready");
+    };
+    positionNavIndicator();
+    window.addEventListener("resize", positionNavIndicator, { passive: true });
+
+    const title = document.createElement("span");
+    title.className = "topbar-scroll-title";
+    title.textContent = document.querySelector("main h1")?.textContent?.trim() || "时光鸡";
+    title.setAttribute("aria-hidden", "true");
+    topbar.insertBefore(title, nav);
+  }
+
+  let scrollFrame = 0;
+  const updateScrollState = () => {
+    if (scrollFrame) return;
+    scrollFrame = requestAnimationFrame(() => {
+      const condensed = window.scrollY > 90;
+      document.body.classList.toggle("is-scrolled", window.scrollY > 16);
+      document.querySelector(".topbar")?.classList.toggle("is-condensed", condensed);
+      scrollFrame = 0;
+    });
+  };
+  window.addEventListener("scroll", updateScrollState, { passive: true });
+  updateScrollState();
+
+  const refreshIndicator = document.createElement("div");
+  refreshIndicator.className = "pull-refresh";
+  refreshIndicator.setAttribute("role", "status");
+  refreshIndicator.setAttribute("aria-live", "polite");
+  refreshIndicator.setAttribute("aria-hidden", "true");
+  refreshIndicator.innerHTML = '<div class="pull-refresh-card"><svg class="pull-refresh-art" viewBox="0 0 64 64" aria-hidden="true"><path class="pull-refresh-drop" d="M32 6C25 17 14 29 14 39a18 18 0 0 0 36 0C50 29 39 17 32 6Z"/><path class="pull-refresh-leaf" d="M32 48V31m0 11c-8 0-12-5-12-12 8 0 12 4 12 12Zm0-7c7 0 11-4 11-11-7 0-11 4-11 11Z"/></svg><span class="pull-refresh-copy">继续下拉，轻轻刷新</span><span class="pull-refresh-line" aria-hidden="true"><i></i></span></div>';
+  document.body.prepend(refreshIndicator);
+  const dropPath = refreshIndicator.querySelector(".pull-refresh-drop");
+  const leafPath = refreshIndicator.querySelector(".pull-refresh-leaf");
+  let startY = 0;
+  let pullDistance = 0;
+  let trackingPull = false;
+  const resetPull = () => {
+    trackingPull = false;
+    pullDistance = 0;
+    refreshIndicator.style.setProperty("--pull-distance", "0px");
+    refreshIndicator.style.setProperty("--pull-progress", "0%");
+    dropPath.style.strokeDashoffset = "150";
+    leafPath.style.strokeDashoffset = "70";
+    refreshIndicator.dataset.state = "idle";
+    refreshIndicator.querySelector(".pull-refresh-copy").textContent = "继续下拉，轻轻刷新";
+    refreshIndicator.setAttribute("aria-hidden", "true");
+  };
+  document.addEventListener("touchstart", (event) => {
+    const target = event.target instanceof Element ? event.target : null;
+    if (window.scrollY > 1 || event.touches.length !== 1
+      || target?.closest("input, textarea, select, [contenteditable='true'], [data-no-refresh]")) return;
+    trackingPull = true;
+    startY = event.touches[0].clientY;
+    refreshIndicator.dataset.state = "pulling";
+    refreshIndicator.setAttribute("aria-hidden", "false");
+  }, { passive: true });
+  document.addEventListener("touchmove", (event) => {
+    if (!trackingPull || event.touches.length !== 1 || window.scrollY > 1) return;
+    const delta = event.touches[0].clientY - startY;
+    if (delta <= 0) return resetPull();
+    if (event.cancelable) event.preventDefault();
+    pullDistance = Math.min(154, delta * 0.58);
+    refreshIndicator.style.setProperty("--pull-distance", `${pullDistance}px`);
+    const progress = Math.min(100, pullDistance / 1.26);
+    refreshIndicator.style.setProperty("--pull-progress", `${progress}%`);
+    dropPath.style.strokeDashoffset = String(150 - progress * 1.5);
+    leafPath.style.strokeDashoffset = String(70 - progress * .7);
+    const deep = pullDistance >= 126;
+    refreshIndicator.dataset.state = deep ? "deep" : "pulling";
+    refreshIndicator.querySelector(".pull-refresh-copy").textContent = deep
+      ? "再拉一点，进行完整刷新"
+      : pullDistance >= 70 ? "松手，刷新这一页" : "继续下拉，轻轻刷新";
+  }, { passive: false });
+  document.addEventListener("touchend", async () => {
+    if (!trackingPull) return;
+    trackingPull = false;
+    const deep = pullDistance >= 126;
+    if (pullDistance < 70 || refreshInProgress) return resetPull();
+    refreshInProgress = true;
+    refreshIndicator.dataset.state = "refreshing";
+    refreshIndicator.querySelector(".pull-refresh-copy").textContent = deep ? "正在完整刷新" : "正在更新内容";
+    try {
+      const response = await fetch(`/api/health?refresh=${Date.now()}`, { cache: "no-store" });
+      if (!response.ok) throw new Error(`刷新服务返回 ${response.status}`);
+      refreshIndicator.dataset.state = "complete";
+      refreshIndicator.querySelector(".pull-refresh-copy").textContent = "内容已更新";
+      window.setTimeout(() => {
+        if (!deep) return window.location.reload();
+        const target = new URL(window.location.href);
+        target.searchParams.set("_refresh", String(Date.now()));
+        window.location.assign(target);
+      }, 260);
+    } catch (error) {
+      console.error("Pull-to-refresh failed:", error);
+      refreshIndicator.dataset.state = "error";
+      refreshIndicator.querySelector(".pull-refresh-copy").textContent = "暂时无法刷新，请检查网络";
+      window.setTimeout(resetPull, 1200);
+    } finally {
+      refreshInProgress = false;
+    }
+  }, { passive: true });
+  document.addEventListener("touchcancel", resetPull, { passive: true });
+
   const menu = document.querySelector("#mobile-menu");
   if (menu) {
     menu.append(icon("menu"));
     menu.addEventListener("click", () => {
-      const nav = document.querySelector(".top-nav");
-      const open = nav.classList.toggle("is-open");
+      const topNav = document.querySelector(".top-nav");
+      const open = topNav.classList.toggle("is-open");
       menu.setAttribute("aria-expanded", String(open));
+      if (open) requestAnimationFrame(positionNavIndicator);
     });
     document.querySelectorAll(".top-nav a").forEach((link) => link.addEventListener("click", () => {
       document.querySelector(".top-nav").classList.remove("is-open");
@@ -388,6 +514,8 @@ async function initPost() {
   try {
     const post = await api(`/posts/${encodeURIComponent(slug)}`);
     document.title = `${post.title} · 时光鸡博客`;
+    const scrollTitle = document.querySelector(".topbar-scroll-title");
+    if (scrollTitle) scrollTitle.textContent = post.title;
     article.replaceChildren();
     if (post.image && safeUrl(post.image)) {
       const image = document.createElement("img");
@@ -405,6 +533,14 @@ async function initPost() {
     body.className = "markdown-content";
     body.innerHTML = window.SiteMarkdown.render(post.markdown);
     article.append(title, meta, body);
+    const cover = article.querySelector(".article-cover");
+    const safeCover = cover && safeUrl(cover.src);
+    if (safeCover) {
+      const escapedUrl = safeCover.replace(/["\\\n\r]/g, (character) => encodeURIComponent(character));
+      document.querySelector(".topbar")?.style.setProperty("--cover-image", `url("${escapedUrl}")`);
+      document.querySelector(".topbar")?.classList.add("has-cover-tint");
+      document.querySelector('meta[name="theme-color"]')?.setAttribute("content", "#76816f");
+    }
   } catch (error) {
     article.textContent = error.message;
   }
@@ -541,6 +677,11 @@ async function initContributionPage() {
 }
 
 async function init() {
+  const currentUrl = new URL(window.location.href);
+  if (currentUrl.searchParams.has("_refresh")) {
+    currentUrl.searchParams.delete("_refresh");
+    history.replaceState(null, "", currentUrl);
+  }
   initHeaderInteractions();
   const page = document.body.dataset.page || "home";
   try {

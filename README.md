@@ -16,7 +16,8 @@ cp .env.example .env
 ADMIN_USERNAME=admin
 ADMIN_PASSWORD=换成至少12位的随机密码
 ADMIN_PATH=/studio
-PORT=3000
+FRONTEND_PORT=3000
+BACKEND_PORT=3001
 NODE_ENV=development
 ```
 
@@ -26,7 +27,7 @@ NODE_ENV=development
 npm run dev
 ```
 
-首页地址为 `http://localhost:3000`，后台入口为 `.env` 中的 `ADMIN_PATH`（上例为 `/studio`）。管理员模块有独立页面：
+前端首页地址为 `http://localhost:3000`，后端 API 监听 `127.0.0.1:3001`，不可从外网绕过前端代理访问。后台入口为 `.env` 中的 `ADMIN_PATH`（上例为 `/studio`）。管理员模块有独立页面：
 
 | 路径 | 功能 |
 |---|---|
@@ -37,7 +38,7 @@ npm run dev
 
 公开页面包括 `/navigation`、`/recommendations`、`/friends`、`/blog` 和 `/contribute`。手机端后台从“打开管理侧边栏”进入，退出登录按钮固定在侧栏底部。
 
-博客文章以 Markdown 保存：图片使用 `![说明](https://图库链接)`，视频/音频使用 `@[video](https://链接)` / `@[audio](https://链接)`，公式支持 `$...$` 和 `math` 代码围栏。媒体只粘贴外部链接，不会上传文件。渲染时转义原文，并限制媒体/链接 URL 为 HTTP 或 HTTPS。
+博客文章以 Markdown 保存：图片使用 `![说明](https://图库链接)`，视频/音频使用 `@[video](https://链接)` / `@[audio](https://链接)`，公式支持 `$...$` 和 `math` 代码围栏。媒体只粘贴外部链接，不会上传文件。渲染时转义原文，并限制媒体/链接 URL 为 HTTP 或 HTTPS。公开页还提供吸顶毛玻璃导航、随滚动收缩标题、弹性导航指示线、渐隐边缘、随文章封面变化的顶栏，以及手机端双阈值 SVG 下拉刷新；支持系统减少动态效果偏好。
 
 普通用户在 `/contribute` 注册后可以投稿推荐或友链、查看及编辑自己的条目；不能删除他人条目。投稿和已公开条目的修改都要经过管理员审核，未审核内容不会公开。管理员和普通用户账号使用独立角色会话。
 
@@ -51,7 +52,7 @@ Workers 的安装、D1 建库、迁移、环境密钥与发布步骤见 [`deploy
 
 ## Node.js 对外部署
 
-将项目部署到支持 Node.js 22.9+ 的应用主机，并配置环境变量 `ADMIN_USERNAME`、`ADMIN_PASSWORD`、`ADMIN_PATH`、`PORT` 及 `NODE_ENV=production`。应用监听 `0.0.0.0`；生产环境下管理员 Cookie 会启用 `Secure`。请通过 HTTPS 对外服务，并为整个 `data/` 目录配置持久化磁盘和备份。若平台容器文件系统不持久，重新部署可能会丢失后台保存的内容、用户和文章。
+将项目部署到支持 Node.js 22.9+ 的应用主机，并配置环境变量 `ADMIN_USERNAME`、`ADMIN_PASSWORD`、`ADMIN_PATH`、`FRONTEND_PORT=3000`、`BACKEND_PORT=3001` 及 `NODE_ENV=production`。前端入口监听 `0.0.0.0`，后端仅监听 `127.0.0.1`；生产环境下管理员 Cookie 会启用 `Secure`。请通过 HTTPS 对外服务，并为整个 `data/` 目录配置持久化磁盘和备份。若平台容器文件系统不持久，重新部署可能会丢失后台保存的内容、用户和文章。
 
 项目本身不会自动创建云主机、域名或 DNS 配置；发布到公网还需要你选择部署平台并绑定域名。
 

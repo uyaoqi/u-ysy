@@ -97,6 +97,12 @@ function parseCookies(header = "") {
   }));
 }
 
+function clientAddress(request) {
+  return request.headers["x-forwarded-for"]?.split(",")[0]?.trim()
+    || request.socket.remoteAddress
+    || "unknown";
+}
+
 function validateContent(content) {
   const fail = (message) => {
     throw Object.assign(new Error(message), { status: 400 });
@@ -439,7 +445,7 @@ function createApplication({
           : { authenticated: false });
       }
       if (pathname === "/api/login" && request.method === "POST") {
-        const ip = request.socket.remoteAddress || "unknown";
+        const ip = clientAddress(request);
         const now = Date.now();
         const attempts = (loginAttempts.get(ip) || []).filter((time) => now - time < RATE_WINDOW_MS);
         if (attempts.length >= RATE_LIMIT) {
@@ -468,7 +474,7 @@ function createApplication({
           || typeof input.password !== "string" || input.password.length < 12 || input.password.length > 200) {
           return sendJson(response, 400, { error: "用户名需为 3–24 位字母、数字或下划线，密码至少 12 位。" });
         }
-        const ip = request.socket.remoteAddress || "unknown";
+        const ip = clientAddress(request);
         const key = `register:${ip}`;
         const attempts = (loginAttempts.get(key) || []).filter((time) => Date.now() - time < RATE_WINDOW_MS);
         if (attempts.length >= RATE_LIMIT) return sendJson(response, 429, { error: "注册尝试过多，请稍后再试。" });
@@ -497,7 +503,7 @@ function createApplication({
           || typeof input.username !== "string" || typeof input.password !== "string") {
           return sendJson(response, 400, { error: "登录信息格式不正确。" });
         }
-        const ip = request.socket.remoteAddress || "unknown";
+        const ip = clientAddress(request);
         const key = `member-login:${ip}`;
         const attempts = (loginAttempts.get(key) || []).filter((time) => Date.now() - time < RATE_WINDOW_MS);
         if (attempts.length >= RATE_LIMIT) return sendJson(response, 429, { error: "尝试次数过多，请稍后再试。" });
@@ -542,7 +548,7 @@ function createApplication({
         const session = getSession(request);
         if (!isMember(session)) return sendJson(response, 401, { error: "请先注册或登录后投稿。" });
         if (!checkCsrf(request, session)) return sendJson(response, 403, { error: "请求来源校验失败。" });
-        const key = `contribution:${request.socket.remoteAddress || "unknown"}`;
+        const key = `contribution:${clientAddress(request)}`;
         const attempts = (loginAttempts.get(key) || []).filter((time) => Date.now() - time < RATE_WINDOW_MS);
         if (attempts.length >= RATE_LIMIT) return sendJson(response, 429, { error: "投稿过于频繁，请稍后再试。" });
         attempts.push(Date.now());
@@ -733,8 +739,8 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     password: process.env.ADMIN_PASSWORD,
     adminPath: configuredAdminPath()
   });
-  const port = Number(process.env.PORT || 3000);
-  const host = process.env.HOST || "0.0.0.0";
+  const port = Number(process.env.PORT || 3001);
+  const host = process.env.HOST || "127.0.0.1";
   const server = await app.listen(port, host);
   console.log(`时光鸡已启动：http://${host}:${server.address().port}`);
   console.log(`管理入口：${process.env.ADMIN_PATH || "/studio"}`);
