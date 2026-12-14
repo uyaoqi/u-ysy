@@ -1,0 +1,160 @@
+{
+  "siteName": "拾光 · 导航",
+  "subtitle": "把喜欢的世界，收进一页温柔里。",
+  "announcement": "慢一点也没关系，去喜欢的地方看看。",
+  "sections": {
+    "navigation": true,
+    "recommendations": true,
+    "friends": true
+  },
+  "groups": [
+    {
+      "id": "everyday",
+      "title": "日常灵感",
+      "icon": "sun",
+      "items": [
+        {
+          "name": "少数派",
+          "description": "高效工作，品质生活",
+          "url": "https://sspai.com/",
+          "icon": "spark",
+          "tag": "灵感"
+        },
+        {
+          "name": "即刻",
+          "description": "发现有趣的人和事",
+          "url": "https://web.okjike.com/",
+          "icon": "bubble",
+          "tag": "社区"
+        },
+        {
+          "name": "豆瓣",
+          "description": "读书、电影与生活",
+          "url": "https://www.douban.com/",
+          "icon": "book",
+          "tag": "阅读"
+        },
+        {
+          "name": "Pinterest",
+          "description": "收藏视觉灵感",
+          "url": "https://www.pinterest.com/",
+          "icon": "image",
+          "tag": "收藏"
+        }
+      ]
+    },
+    {
+      "id": "creative",
+      "title": "创作工具",
+      "icon": "pen",
+      "items": [
+        {
+          "name": "Figma",
+          "description": "让想法变成真实的设计",
+          "url": "https://www.figma.com/",
+          "icon": "shapes",
+          "tag": "设计"
+        },
+        {
+          "name": "Canva",
+          "description": "轻松制作每一份好看",
+          "url": "https://www.canva.com/",
+          "icon": "palette",
+          "tag": "设计"
+        },
+        {
+          "name": "Excalidraw",
+          "description": "画一张手绘风格的草图",
+          "url": "https://excalidraw.com/",
+          "icon": "pen",
+          "tag": "白板"
+        },
+        {
+          "name": "Unsplash",
+          "description": "找到刚刚好的那张照片",
+          "url": "https://unsplash.com/",
+          "icon": "image",
+          "tag": "图片"
+        }
+      ]
+    },
+    {
+      "id": "developer",
+      "title": "开发者小站",
+      "icon": "code",
+      "items": [
+        {
+          "name": "GitHub",
+          "description": "开源世界的灵感仓库",
+          "url": "https://github.com/",
+          "icon": "code",
+          "tag": "代码"
+        },
+        {
+          "name": "MDN",
+          "description": "Web 开发者的知识手册",
+          "url": "https://developer.mozilla.org/zh-CN/",
+          "icon": "book",
+          "tag": "文档"
+        },
+        {
+          "name": "Vercel",
+          "description": "让每个好点子快速上线",
+          "url": "https://vercel.com/",
+          "icon": "cloud",
+          "tag": "部署"
+        },
+        {
+          "name": "Can I use",
+          "description": "查一查浏览器支持情况",
+          "url": "https://caniuse.com/",
+          "icon": "check",
+          "tag": "查询"
+        }
+      ]
+    }
+  ],
+  "recommendations": [
+    {
+      "name": "沉浸式翻译",
+      "description": "读外文网页时，顺手打开双语对照。",
+      "url": "https://immersivetranslate.com/",
+      "icon": "translate",
+      "tag": "效率提升"
+    },
+    {
+      "name": "Ray.so",
+      "description": "把代码片段做成一张漂亮的小卡片。",
+      "url": "https://ray.so/",
+      "icon": "code",
+      "tag": "开发灵感"
+    },
+    {
+      "name": "TinyWow",
+      "description": "日常文件处理，一些轻巧的小工具。",
+      "url": "https://tinywow.com/",
+      "icon": "wand",
+      "tag": "实用工具"
+    }
+  ],
+  "friends": [
+    {
+      "name": "山茶茶的手帐",
+      "description": "记录生活里刚刚好的小事",
+      "url": "https://example.com/",
+      "category": "生活"
+    },
+    {
+      "name": "木木的像素花园",
+      "description": "一名设计师的数字小花园",
+      "url": "https://example.org/",
+      "category": "设计"
+    },
+    {
+      "name": "晚风信箱",
+      "description": "写给互联网的一些慢邮件",
+      "url": "https://example.net/",
+      "category": "写作"
+    }
+  ]
+}
