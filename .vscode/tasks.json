@@ -2,7 +2,7 @@
 	"version": "2.0.0",
 	"tasks": [
 		{
-			"label": "Start 拾光导航网站",
+			"label": "Start 时光鸡网站",
 			"type": "shell",
 			"command": "npm",
 			"args": [

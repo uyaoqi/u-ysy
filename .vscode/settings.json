@@ -2,7 +2,7 @@
   "remote.autoForwardPorts": true,
   "remote.portsAttributes": {
     "3000": {
-      "label": "拾光导航",
+      "label": "时光鸡",
       "onAutoForward": "openBrowser",
       "visibility": "public"
     }
