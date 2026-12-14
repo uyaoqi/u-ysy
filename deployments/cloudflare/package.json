@@ -1,0 +1,14 @@
+{
+  "name": "u-ysy-cloudflare",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --config wrangler.jsonc",
+    "deploy": "wrangler deploy --config wrangler.jsonc",
+    "db:migrate:local": "wrangler d1 migrations apply u-ysy-content --local --config wrangler.jsonc",
+    "db:migrate:remote": "wrangler d1 migrations apply u-ysy-content --remote --config wrangler.jsonc"
+  },
+  "devDependencies": {
+    "wrangler": "^4.44.0"
+  }
+}

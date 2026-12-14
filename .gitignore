@@ -1,3 +1,6 @@
 .env
 .DS_Store
 node_modules/
+data/community-content.json
+deployments/cloudflare/.dev.vars
+deployments/cloudflare/.wrangler/

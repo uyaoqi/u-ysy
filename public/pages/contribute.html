@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f4"><title>登录与投稿 · 时光鸡</title><link rel="stylesheet" href="/styles.css">
+  <script src="/markdown.js" defer></script><script src="/app.js" defer></script>
+</head>
+<body data-page="contribute">
+  <header class="topbar"><a class="brand" href="/"><span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 3.8 25.7 16l12.5 5-12.5 5L21 38.2 16.3 26l-12.5-5 12.5-5L21 3.8Z" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="21" cy="21" r="3" fill="currentColor"/></svg></span><span class="brand-copy"><strong>时光鸡</strong><small>PERSONAL WEB GARDEN</small></span></a><nav class="top-nav"><a href="/navigation">发现好站</a><a href="/recommendations">站长推荐</a><a href="/friends">友链小屋</a><a href="/blog">博客</a></nav><div class="top-actions"><button class="mobile-menu icon-button" id="mobile-menu" type="button" aria-label="打开导航菜单"></button></div></header>
+  <main class="public-page-shell"><header class="public-page-heading"><div><span class="admin-eyebrow">JOIN OUR GARDEN</span><h1>登录与投稿</h1><p>创建账号后可以推荐工具或申请友链。投稿通过审核后公开；你可以修改自己的投稿。</p></div></header>
+    <section class="public-content-panel" id="member-auth">
+      <div class="article-sort"><button type="button" data-auth-mode="login" aria-pressed="true">登录</button><button type="button" data-auth-mode="register" aria-pressed="false">注册账号</button></div>
+      <form class="public-form" id="member-login"><label>用户名<input name="username" minlength="3" maxlength="24" autocomplete="username" required></label><label>密码<input name="password" type="password" minlength="12" autocomplete="current-password" required></label><button class="button button-primary" type="submit">登录</button></form>
+      <form class="public-form" id="member-register" hidden><label>用户名（3–24 位字母、数字或下划线）<input name="username" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]{3,24}" autocomplete="username" required></label><label>密码（至少 12 位）<input name="password" type="password" minlength="12" autocomplete="new-password" required></label><button class="button button-primary" type="submit">创建账号</button></form>
+      <p id="member-message" class="public-message" role="status"></p>
+    </section>
+    <section class="public-content-panel" id="member-panel" hidden>
+      <header class="public-page-heading"><div><span class="admin-eyebrow">YOUR CONTRIBUTIONS</span><h2 id="member-greeting">我的投稿</h2><p>只有你和管理员可以修改你的投稿；编辑已发布内容会重新审核。</p></div><button id="member-logout" class="button button-outline" type="button">退出登录</button></header>
+      <form class="public-form" id="contribution-form"><input name="id" type="hidden"><label>投稿类型<select name="type"><option value="recommendation">站长推荐工具</option><option value="friend">友链申请</option></select></label><label>名称<input name="name" maxlength="80" required></label><label>介绍<textarea name="description" maxlength="240" required></textarea></label><label>网址（http/https）<input name="url" type="url" maxlength="2048" placeholder="https://..." required></label><label>分类或标签<input name="category" maxlength="40"></label><label id="contribution-tag-label">推荐标签<input name="tag" maxlength="40"></label><button class="button button-primary" type="submit">提交审核</button><button id="contribution-cancel" class="button button-outline" type="button" hidden>取消编辑</button></form>
+      <p id="contribution-message" class="public-message" role="status"></p><div id="my-contributions"></div>
+    </section>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developers.cloudflare.com/workers/wrangler/configuration/schema.json",
+  "name": "u-ysy-content",
+  "main": "src/index.mjs",
+  "compatibility_date": "2025-03-01",
+  "assets": {
+    "directory": "../../public",
+    "binding": "ASSETS",
+    "run_worker_first": [
+      "/api/*",
+      "/studio",
+      "/studio/*",
+      "/blog",
+      "/blog/*",
+      "/navigation",
+      "/navigation/*",
+      "/recommendations",
+      "/friends",
+      "/contribute"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "u-ysy-content",
+      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "ADMIN_PATH": "/studio",
+    "NODE_ENV": "production"
+  },
+  "observability": {
+    "enabled": true
+  }
+}

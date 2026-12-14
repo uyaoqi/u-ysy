@@ -20,7 +20,6 @@ const iconPaths = {
 
 const palette = ["tone-sage", "tone-peach", "tone-lilac", "tone-blue"];
 const icon = (name, className = "") => {
-  const paths = iconPaths[name] || iconPaths.spark;
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
   svg.setAttribute("fill", "none");
@@ -30,7 +29,7 @@ const icon = (name, className = "") => {
   svg.setAttribute("stroke-linejoin", "round");
   svg.setAttribute("aria-hidden", "true");
   if (className) svg.setAttribute("class", className);
-  svg.innerHTML = paths;
+  svg.innerHTML = iconPaths[name] || iconPaths.spark;
   return svg;
 };
 
@@ -43,41 +42,68 @@ const safeUrl = (value) => {
   }
 };
 
-const makeExternalLink = (url, className) => {
+async function api(path, options = {}) {
+  const response = await fetch(`/api${path}`, {
+    ...options,
+    headers: { "Content-Type": "application/json", ...(options.headers || {}) }
+  });
+  const body = await response.json();
+  if (!response.ok) throw new Error(body.error || "请求失败，请稍后重试。");
+  return body;
+}
+
+function showMessage(target, message) {
+  if (target) target.textContent = message;
+}
+
+function makeExternalLink(url, className) {
   const link = document.createElement("a");
   link.className = className;
   link.href = safeUrl(url) || "#";
   link.target = "_blank";
   link.rel = "noopener noreferrer";
   return link;
-};
-
-let content;
-let favorites = new Set(JSON.parse(localStorage.getItem("lumen-favorites") || "[]"));
-let favoritesOnly = false;
-let toastTimer;
-
-function showToast(message) {
-  const toast = document.querySelector("#toast");
-  toast.textContent = message;
-  toast.classList.add("is-visible");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove("is-visible"), 2300);
 }
 
-function renderGroups() {
-  const container = document.querySelector("#navigation-groups");
-  const categoryList = document.querySelector("#category-list");
-  container.replaceChildren();
-  categoryList.replaceChildren();
-  let linkIndex = 0;
-  let totalLinks = 0;
+function articleCard(post) {
+  const card = document.createElement("article");
+  card.className = "article-card";
+  if (post.image && safeUrl(post.image)) {
+    const image = document.createElement("img");
+    image.src = post.image;
+    image.alt = "";
+    image.loading = "lazy";
+    card.append(image);
+  }
+  const link = document.createElement("a");
+  link.href = `/blog/${encodeURIComponent(post.slug)}`;
+  const title = document.createElement("h2");
+  title.textContent = post.title;
+  link.append(title);
+  const summary = document.createElement("p");
+  summary.textContent = post.summary || "打开文章，继续阅读。";
+  const meta = document.createElement("small");
+  const date = post.publishedAt ? new Date(post.publishedAt).toLocaleDateString("zh-CN") : "";
+  meta.textContent = `${date}${date ? " · " : ""}${post.views || 0} 次阅读`;
+  card.append(link, summary, meta);
+  return card;
+}
 
-  for (const [groupIndex, group] of content.groups.entries()) {
+function renderGroups(groups, filter = "") {
+  const container = document.querySelector("#navigation-groups");
+  if (!container) return;
+  container.replaceChildren();
+  const query = filter.trim().toLocaleLowerCase();
+  const favorites = new Set(JSON.parse(localStorage.getItem("lumen-favorites") || "[]"));
+  const favoritesOnly = document.querySelector("#favorites-only")?.getAttribute("aria-pressed") === "true";
+  let visibleTotal = 0;
+  for (const [groupIndex, group] of groups.entries()) {
+    const items = group.items.filter((item) => `${group.title} ${item.name} ${item.description} ${item.tag || ""}`.toLocaleLowerCase().includes(query)
+      && (!favoritesOnly || favorites.has(item.url)));
+    if (query && !items.length) continue;
     const section = document.createElement("section");
     section.className = "navigation-group";
     section.id = `group-${group.id}`;
-    section.dataset.groupId = group.id;
     const heading = document.createElement("div");
     heading.className = "group-heading";
     const headingIcon = document.createElement("span");
@@ -85,18 +111,15 @@ function renderGroups() {
     headingIcon.append(icon(group.icon));
     const title = document.createElement("h3");
     title.textContent = group.title;
-    const groupCount = document.createElement("small");
-    groupCount.textContent = `${String(groupIndex + 1).padStart(2, "0")} / ${group.items.length} 个`;
-    heading.append(headingIcon, title, groupCount);
+    const count = document.createElement("small");
+    count.textContent = `${String(groupIndex + 1).padStart(2, "0")} / ${items.length} 个`;
+    heading.append(headingIcon, title, count);
     const grid = document.createElement("div");
     grid.className = "link-grid";
-
-    for (const item of group.items) {
-      totalLinks++;
+    items.forEach((item, index) => {
+      visibleTotal++;
       const card = document.createElement("article");
-      card.className = `link-card ${palette[linkIndex % palette.length]}`;
-      card.dataset.url = item.url;
-      card.dataset.search = `${group.title} ${item.name} ${item.description} ${item.tag}`.toLocaleLowerCase();
+      card.className = `link-card ${palette[index % palette.length]}`;
       const link = makeExternalLink(item.url, "link-card-main");
       const iconWrap = document.createElement("span");
       iconWrap.className = "link-icon-wrap";
@@ -110,7 +133,8 @@ function renderGroups() {
       copy.append(name, description);
       const tag = document.createElement("span");
       tag.className = "link-tag";
-      tag.textContent = item.tag;
+      tag.textContent = item.tag || "";
+      link.append(iconWrap, copy, tag);
       const favorite = document.createElement("button");
       favorite.className = "favorite-toggle";
       favorite.type = "button";
@@ -118,243 +142,436 @@ function renderGroups() {
       favorite.setAttribute("aria-pressed", String(favorites.has(item.url)));
       favorite.classList.toggle("is-favorite", favorites.has(item.url));
       favorite.append(icon("heart"));
-      favorite.addEventListener("click", (event) => {
-        event.preventDefault();
-        event.stopPropagation();
-        if (favorites.has(item.url)) {
-          favorites.delete(item.url);
-          showToast(`已从收藏中移除「${item.name}」`);
-        } else {
-          favorites.add(item.url);
-          showToast(`已收藏「${item.name}」，下次更容易找到`);
-        }
+      favorite.addEventListener("click", () => {
+        if (favorites.has(item.url)) favorites.delete(item.url);
+        else favorites.add(item.url);
         localStorage.setItem("lumen-favorites", JSON.stringify([...favorites]));
-        favorite.classList.toggle("is-favorite", favorites.has(item.url));
-        favorite.setAttribute("aria-pressed", String(favorites.has(item.url)));
-        applyFilters();
+        renderGroups(groups, filter);
       });
-      link.append(iconWrap, copy, tag);
       card.append(link, favorite);
       grid.append(card);
-      linkIndex++;
-    }
-
+    });
     section.append(heading, grid);
     container.append(section);
-
-    const category = document.createElement("a");
-    category.className = `category-link${groupIndex === 0 ? " active" : ""}`;
-    category.href = `#group-${group.id}`;
-    category.append(icon(group.icon));
-    const categoryName = document.createElement("span");
-    categoryName.textContent = group.title;
-    const categoryCount = document.createElement("small");
-    categoryCount.textContent = String(group.items.length).padStart(2, "0");
-    category.append(categoryName, categoryCount);
-    category.addEventListener("click", () => {
-      document.querySelectorAll(".category-link").forEach((item) => item.classList.remove("active"));
-      category.classList.add("active");
-    });
-    categoryList.append(category);
   }
-  document.querySelector("#link-total").textContent = `${totalLinks} 个好去处`;
-  document.querySelector("#site-count").textContent = `${content.groups.length} 个分类 · ${totalLinks} 个好去处`;
+  const empty = document.querySelector("#navigation-empty");
+  if (empty) empty.hidden = visibleTotal > 0;
 }
 
-function renderRecommendations() {
+function renderRecommendationCards(items) {
   const list = document.querySelector("#recommendation-list");
+  if (!list) return;
   list.replaceChildren();
-  content.recommendations.forEach((item, index) => {
-    const card = makeExternalLink(item.url, `recommendation-card ${palette[index % palette.length]}`);
-    const top = document.createElement("div");
-    top.className = "recommendation-top";
-    const badge = document.createElement("span");
-    badge.className = "recommendation-icon";
-    badge.append(icon(item.icon));
-    const tag = document.createElement("span");
-    tag.className = "recommendation-tag";
-    tag.textContent = item.tag;
-    top.append(badge, tag);
-    const name = document.createElement("strong");
-    name.textContent = item.name;
+  items.forEach((item, index) => {
+    const card = makeExternalLink(item.url, `public-card ${palette[index % palette.length]}`);
+    const title = document.createElement("strong");
+    title.textContent = item.name;
     const description = document.createElement("p");
     description.textContent = item.description;
-    card.append(top, name, description);
+    const tag = document.createElement("small");
+    tag.textContent = item.tag || "站长推荐";
+    card.append(icon(item.icon), title, description, tag);
     list.append(card);
   });
 }
 
-function renderFriends() {
+function renderFriendCards(items) {
   const list = document.querySelector("#friend-list");
+  if (!list) return;
   list.replaceChildren();
-  content.friends.forEach((friend) => {
-    const card = makeExternalLink(friend.url, "friend-card");
-    const avatar = document.createElement("span");
-    avatar.className = "friend-avatar";
-    avatar.textContent = friend.name.slice(0, 1);
-    const copy = document.createElement("span");
-    copy.className = "friend-copy";
-    const name = document.createElement("strong");
-    name.textContent = friend.name;
-    const description = document.createElement("small");
+  items.forEach((friend, index) => {
+    const card = makeExternalLink(friend.url, `public-card ${palette[index % palette.length]}`);
+    const title = document.createElement("strong");
+    title.textContent = friend.name;
+    const description = document.createElement("p");
     description.textContent = friend.description;
-    copy.append(name, description);
-    const category = document.createElement("span");
-    category.className = "friend-category";
-    category.textContent = friend.category;
-    card.append(avatar, copy, category);
+    const category = document.createElement("small");
+    category.textContent = friend.category || "友链";
+    card.append(icon("heart"), title, description, category);
     list.append(card);
   });
 }
 
-function applySections() {
-  document.querySelector("#navigation").hidden = !content.sections.navigation;
-  document.querySelector("#recommendations").hidden = !content.sections.recommendations;
-  document.querySelector("#friends").hidden = !content.sections.friends;
-  document.querySelector(".category-card").hidden = !content.sections.navigation;
-  for (const [section, visible] of Object.entries(content.sections)) {
-    const link = document.querySelector(`.top-nav a[href="#${section}"]`);
-    if (link) link.hidden = !visible;
+function initHeaderInteractions() {
+  const menu = document.querySelector("#mobile-menu");
+  if (menu) {
+    menu.append(icon("menu"));
+    menu.addEventListener("click", () => {
+      const nav = document.querySelector(".top-nav");
+      const open = nav.classList.toggle("is-open");
+      menu.setAttribute("aria-expanded", String(open));
+    });
+    document.querySelectorAll(".top-nav a").forEach((link) => link.addEventListener("click", () => {
+      document.querySelector(".top-nav").classList.remove("is-open");
+      menu.setAttribute("aria-expanded", "false");
+    }));
+  }
+  const themeToggle = document.querySelector("#theme-toggle");
+  if (themeToggle) {
+    const updateIcon = () => themeToggle.replaceChildren(icon(document.body.classList.contains("dark-mode") ? "sun" : "moon"));
+    document.body.classList.toggle("dark-mode", localStorage.getItem("lumen-theme") === "dark");
+    updateIcon();
+    themeToggle.addEventListener("click", () => {
+      const dark = document.body.classList.toggle("dark-mode");
+      localStorage.setItem("lumen-theme", dark ? "dark" : "light");
+      updateIcon();
+      themeToggle.setAttribute("aria-label", dark ? "切换日间模式" : "切换夜间模式");
+    });
   }
 }
 
-function applyFilters() {
-  const query = document.querySelector("#search-input").value.trim().toLocaleLowerCase();
-  let visible = 0;
-  document.querySelectorAll(".link-card").forEach((card) => {
-    const shown = (!query || card.dataset.search.includes(query))
-      && (!favoritesOnly || favorites.has(card.dataset.url));
-    card.hidden = !shown;
-    if (shown) visible++;
-  });
-  document.querySelectorAll(".navigation-group").forEach((group) => {
-    group.hidden = !group.querySelector(".link-card:not([hidden])");
-  });
-  document.querySelector("#empty-state").hidden = visible > 0;
-  document.querySelector("#favorites-filter").setAttribute("aria-pressed", String(favoritesOnly));
-  document.querySelector("#clear-search").hidden = !query;
-}
-
-function updateClock() {
-  const now = new Date();
-  const hour = now.getHours();
-  const greeting = hour < 6 ? "晚安，愿你有好梦" : hour < 11 ? "早上好，慢慢来" : hour < 18 ? "午后好，记得喝水" : "晚上好，今天辛苦啦";
-  const time = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }).format(now);
-  document.querySelector("#clock").textContent = `${greeting} · ${time}`;
-}
-
-function setupInteractions() {
-  const search = document.querySelector("#search-input");
-  search.addEventListener("input", applyFilters);
-  document.querySelector("#clear-search").addEventListener("click", () => {
-    search.value = "";
-    applyFilters();
-    search.focus();
-  });
-  document.querySelectorAll(".search-hints button").forEach((button) => {
-    button.addEventListener("click", () => {
-      search.value = button.dataset.query;
-      applyFilters();
-      search.focus();
+function initNavigationSearch(groups) {
+  const input = document.querySelector("#page-search");
+  const clear = document.querySelector("#page-search-clear");
+  if (!input) return;
+  const categories = document.querySelector("#category-list");
+  if (categories) {
+    categories.replaceChildren();
+    groups.forEach((group) => {
+      const link = document.createElement("a");
+      link.className = "category-link";
+      link.href = `/navigation/${encodeURIComponent(group.id)}`;
+      if (location.pathname.endsWith(`/${group.id}`)) link.setAttribute("aria-current", "page");
+      link.append(icon(group.icon));
+      const name = document.createElement("span");
+      name.textContent = group.title;
+      const count = document.createElement("small");
+      count.textContent = String(group.items.length);
+      link.append(name, count);
+      categories.append(link);
     });
+  }
+  const update = () => {
+    renderGroups(groups, input.value);
+    clear.hidden = !input.value;
+  };
+  document.querySelector("#favorites-only")?.addEventListener("click", (event) => {
+    const button = event.currentTarget;
+    button.setAttribute("aria-pressed", String(button.getAttribute("aria-pressed") !== "true"));
+    update();
   });
-  const runSearch = () => {
-    const query = search.value.trim();
-    if (!query) {
-      search.focus();
-      return;
+  input.addEventListener("input", update);
+  clear.addEventListener("click", () => {
+    input.value = "";
+    update();
+    input.focus();
+  });
+  update();
+}
+
+function setupHomeSearch(content, posts) {
+  const input = document.querySelector("#search-input");
+  const clear = document.querySelector("#clear-search");
+  const results = document.querySelector("#search-results");
+  const items = [
+    ...content.groups.flatMap((group) => group.items.map((item) => ({ ...item, category: group.title, kind: "网站" }))),
+    ...content.recommendations.map((item) => ({ ...item, kind: "推荐" })),
+    ...content.friends.map((item) => ({ ...item, kind: "友链" })),
+    ...posts.map((post) => ({ ...post, kind: "文章", url: `/blog/${encodeURIComponent(post.slug)}` }))
+  ];
+  const update = () => {
+    const query = input.value.trim().toLocaleLowerCase();
+    clear.hidden = !query;
+    results.hidden = !query;
+    results.replaceChildren();
+    if (!query) return;
+    const matches = items.filter((item) => `${item.name || item.title} ${item.description || item.summary || ""} ${item.category || ""} ${item.tag || ""}`.toLocaleLowerCase().includes(query)).slice(0, 20);
+    const heading = document.createElement("h2");
+    heading.textContent = matches.length ? `找到 ${matches.length} 个结果` : "没有找到匹配内容";
+    results.append(heading);
+    const list = document.createElement("div");
+    list.className = "search-result-list";
+    for (const item of matches) {
+      const isPost = item.kind === "文章";
+      const link = isPost ? document.createElement("a") : makeExternalLink(item.url, "search-result");
+      if (isPost) {
+        link.className = "search-result";
+        link.href = item.url;
+      }
+      const title = document.createElement("strong");
+      title.textContent = item.name || item.title;
+      const detail = document.createElement("small");
+      detail.textContent = `${item.kind}${item.category ? ` · ${item.category}` : ""}`;
+      link.append(title, detail);
+      list.append(link);
     }
+    results.append(list);
+  };
+  input.addEventListener("input", update);
+  clear.addEventListener("click", () => {
+    input.value = "";
+    update();
+    input.focus();
+  });
+  document.querySelectorAll(".search-hints button").forEach((button) => button.addEventListener("click", () => {
+    input.value = button.dataset.query || "";
+    update();
+    input.focus();
+  }));
+  const runWebSearch = () => {
+    const query = input.value.trim();
+    if (!query) return input.focus();
     window.open(`${document.querySelector("#search-engine").value}${encodeURIComponent(query)}`, "_blank", "noopener,noreferrer");
   };
-  document.querySelector("#web-search").addEventListener("click", runSearch);
-  search.addEventListener("keydown", (event) => {
-    if (event.key === "Enter") runSearch();
+  document.querySelector("#web-search").addEventListener("click", runWebSearch);
+  input.addEventListener("keydown", (event) => {
+    if (event.key === "Enter") runWebSearch();
     if (event.key === "Escape") {
-      search.value = "";
-      applyFilters();
+      input.value = "";
+      update();
     }
   });
   window.addEventListener("keydown", (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
-      search.focus();
+      input.focus();
     }
   });
-  document.querySelector("#favorites-filter").addEventListener("click", () => {
-    favoritesOnly = !favoritesOnly;
-    applyFilters();
-  });
+}
+
+function initHome(content) {
+  const heroTitle = document.querySelector("#hero-title");
+  document.title = `${content.siteName} · 个人导航`;
+  document.querySelector(".brand-copy strong").textContent = content.siteName;
+  const titleLine = document.createElement("span");
+  titleLine.textContent = `${content.siteName}，`;
+  const subtitleLine = document.createElement("span");
+  subtitleLine.textContent = "把喜欢的世界收进来。";
+  heroTitle.replaceChildren(titleLine, document.createElement("br"), subtitleLine);
+  document.querySelector("#subtitle").textContent = content.subtitle;
+  document.querySelector("#announcement").textContent = content.announcement;
+  document.querySelector("#site-count").textContent = `${content.groups.length} 个分类 · 最新与热门文章`;
+  const clock = document.querySelector("#clock");
+  const updateClock = () => {
+    const hour = new Date().getHours();
+    const greeting = hour < 6 ? "晚安，愿你有好梦" : hour < 11 ? "早上好，慢慢来" : hour < 18 ? "午后好，记得喝水" : "晚上好，今天辛苦啦";
+    const time = new Intl.DateTimeFormat("zh-CN", { hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date());
+    clock.textContent = `${greeting} · ${time}`;
+  };
+  updateClock();
+  setInterval(updateClock, 60_000);
   document.querySelector("#wander-button").addEventListener("click", () => {
-    const options = [...document.querySelectorAll(".link-card:not([hidden])")];
-    if (!options.length) {
-      showToast("先清除筛选，再一起去逛逛吧。");
-      return;
-    }
-    const chosen = options[Math.floor(Math.random() * options.length)];
-    showToast(`今天去「${chosen.querySelector("strong").textContent}」看看`);
-    window.open(chosen.dataset.url, "_blank", "noopener,noreferrer");
+    const first = document.querySelector("#latest-post-list a");
+    if (first) window.location.assign(first.href);
+    else window.location.assign("/blog");
   });
-  const notes = [
-    "今天也为自己的小进步，轻轻鼓个掌。",
-    "不必赶路，最好的风景也会等你。",
-    "允许一切发生，也允许自己慢慢来。",
-    "你已经做得很好啦，记得休息一下。"
-  ];
+  const notes = ["今天也为自己的小进步，轻轻鼓个掌。", "不必赶路，最好的风景也会等你。", "允许一切发生，也允许自己慢慢来。"];
   document.querySelector("#note-button").addEventListener("click", () => {
-    const next = notes[Math.floor(Math.random() * notes.length)];
     const line = document.createElement("span");
-    line.textContent = next;
     line.className = "note-quote";
+    line.textContent = notes[Math.floor(Math.random() * notes.length)];
     document.querySelector(".side-welcome p").replaceChildren(line);
-    showToast(next);
   });
-  const themeToggle = document.querySelector("#theme-toggle");
-  const dark = localStorage.getItem("lumen-theme") === "dark";
-  document.body.classList.toggle("dark-mode", dark);
-  themeToggle.append(icon(dark ? "sun" : "moon"));
-  themeToggle.addEventListener("click", () => {
-    const isDark = document.body.classList.toggle("dark-mode");
-    localStorage.setItem("lumen-theme", isDark ? "dark" : "light");
-    themeToggle.replaceChildren(icon(isDark ? "sun" : "moon"));
-    themeToggle.setAttribute("aria-label", isDark ? "切换日间模式" : "切换夜间模式");
+}
+
+async function initBlog() {
+  const sortButtons = document.querySelectorAll("[data-post-sort]");
+  const list = document.querySelector("#article-list");
+  const message = document.querySelector("#page-message");
+  const load = async (sort) => {
+    sortButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.postSort === sort)));
+    try {
+      const posts = await api(`/posts?sort=${sort}`);
+      list.replaceChildren(...posts.map(articleCard));
+      showMessage(message, posts.length ? "" : "还没有发布的文章，稍后再来看看。");
+    } catch (error) {
+      showMessage(message, error.message);
+    }
+  };
+  sortButtons.forEach((button) => button.addEventListener("click", () => load(button.dataset.postSort)));
+  await load(new URLSearchParams(location.search).get("sort") === "popular" ? "popular" : "latest");
+}
+
+async function initPost() {
+  const slug = decodeURIComponent(location.pathname.split("/").filter(Boolean).at(-1) || "");
+  const article = document.querySelector("#post-detail");
+  try {
+    const post = await api(`/posts/${encodeURIComponent(slug)}`);
+    document.title = `${post.title} · 时光鸡博客`;
+    article.replaceChildren();
+    if (post.image && safeUrl(post.image)) {
+      const image = document.createElement("img");
+      image.className = "article-cover";
+      image.src = post.image;
+      image.alt = "";
+      article.append(image);
+    }
+    const title = document.createElement("h1");
+    title.textContent = post.title;
+    const meta = document.createElement("p");
+    meta.className = "article-meta";
+    meta.textContent = `${new Date(post.publishedAt).toLocaleDateString("zh-CN")} · ${post.views} 次阅读`;
+    const body = document.createElement("div");
+    body.className = "markdown-content";
+    body.innerHTML = window.SiteMarkdown.render(post.markdown);
+    article.append(title, meta, body);
+  } catch (error) {
+    article.textContent = error.message;
+  }
+}
+
+async function initContributionPage() {
+  const authPanel = document.querySelector("#member-auth");
+  const memberPanel = document.querySelector("#member-panel");
+  const authMessage = document.querySelector("#member-message");
+  const contributionMessage = document.querySelector("#contribution-message");
+  const loginForm = document.querySelector("#member-login");
+  const registerForm = document.querySelector("#member-register");
+  const form = document.querySelector("#contribution-form");
+  const list = document.querySelector("#my-contributions");
+  let csrfToken = "";
+  const modeButtons = document.querySelectorAll("[data-auth-mode]");
+  const setMode = (mode) => {
+    loginForm.hidden = mode !== "login";
+    registerForm.hidden = mode !== "register";
+    modeButtons.forEach((button) => button.setAttribute("aria-pressed", String(button.dataset.authMode === mode)));
+    showMessage(authMessage, "");
+  };
+  modeButtons.forEach((button) => button.addEventListener("click", () => setMode(button.dataset.authMode)));
+  document.querySelector("#contribution-form").elements.type.addEventListener("change", (event) => {
+    document.querySelector("#contribution-tag-label").hidden = event.target.value === "friend";
   });
-  const menu = document.querySelector("#mobile-menu");
-  menu.append(icon("menu"));
-  menu.addEventListener("click", () => {
-    const nav = document.querySelector(".top-nav");
-    nav.classList.toggle("is-open");
-    menu.setAttribute("aria-expanded", String(nav.classList.contains("is-open")));
+  const memberApi = async (path, options = {}) => api(path, {
+    ...options,
+    headers: { ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}), ...(options.headers || {}) }
   });
-  document.querySelectorAll(".top-nav a").forEach((link) => link.addEventListener("click", () => {
-    document.querySelector(".top-nav").classList.remove("is-open");
-  }));
+  const loadOwn = async () => {
+    const entries = await memberApi("/my-contributions");
+    list.replaceChildren();
+    for (const entry of entries) {
+      const row = document.createElement("article");
+      row.className = "contribution-row";
+      const copy = document.createElement("div");
+      const name = document.createElement("strong");
+      name.textContent = entry.name;
+      const status = document.createElement("p");
+      status.textContent = `${entry.type === "friend" ? "友链" : "推荐"} · ${entry.status === "approved" ? "已公开" : entry.status === "rejected" ? "未通过" : "待审核"}`;
+      copy.append(name, status);
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.textContent = "修改";
+      edit.addEventListener("click", () => {
+        for (const [key, value] of Object.entries({
+          id: entry.id,
+          type: entry.type,
+          name: entry.name,
+          description: entry.description,
+          url: entry.url,
+          category: entry.type === "friend" ? entry.category : entry.tag,
+          tag: entry.tag
+        })) form.elements[key].value = value || "";
+        document.querySelector("#contribution-cancel").hidden = false;
+        form.elements.type.dispatchEvent(new Event("change"));
+        showMessage(contributionMessage, "编辑已发布内容后需要重新审核。");
+        form.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+      row.append(copy, edit);
+      list.append(row);
+    }
+  };
+  const showMember = async (user) => {
+    const session = await api("/member-session");
+    csrfToken = session.csrfToken;
+    authPanel.hidden = true;
+    memberPanel.hidden = false;
+    document.querySelector("#member-greeting").textContent = `你好，${user.username}`;
+    await loadOwn();
+  };
+
+  for (const [formEl, endpoint] of [[loginForm, "/member-login"], [registerForm, "/register"]]) {
+    formEl.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const data = Object.fromEntries(new FormData(formEl));
+      try {
+        await api(endpoint, { method: "POST", body: JSON.stringify(data) });
+        const session = await api("/member-session");
+        await showMember(session.user);
+      } catch (error) {
+        showMessage(authMessage, error.message);
+      }
+    });
+  }
+  form.addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const data = Object.fromEntries(new FormData(form));
+    const id = data.id;
+    delete data.id;
+    if (data.type === "friend") data.category = data.category || "";
+    else data.tag = data.category || "";
+    try {
+      await memberApi(id ? `/contributions/${id}` : "/contributions", {
+        method: id ? "PUT" : "POST",
+        body: JSON.stringify(data)
+      });
+      form.reset();
+      form.elements.id.value = "";
+      document.querySelector("#contribution-cancel").hidden = true;
+      form.elements.type.value = new URLSearchParams(location.search).get("type") === "friend" ? "friend" : "recommendation";
+      document.querySelector("#contribution-tag-label").hidden = form.elements.type.value === "friend";
+      showMessage(contributionMessage, "投稿已送交管理员审核。");
+      await loadOwn();
+    } catch (error) {
+      showMessage(contributionMessage, error.message);
+    }
+  });
+  document.querySelector("#contribution-cancel").addEventListener("click", () => {
+    form.reset();
+    form.elements.id.value = "";
+    document.querySelector("#contribution-cancel").hidden = true;
+  });
+  document.querySelector("#member-logout").addEventListener("click", async () => {
+    try {
+      await memberApi("/member-logout", { method: "POST" });
+      location.reload();
+    } catch (error) {
+      showMessage(contributionMessage, error.message);
+    }
+  });
+  const cancel = document.querySelector("#contribution-cancel");
+  form.elements.id.addEventListener("input", () => { cancel.hidden = !form.elements.id.value; });
+  try {
+    const session = await api("/member-session");
+    if (session.authenticated) await showMember(session.user);
+    const requestedType = new URLSearchParams(location.search).get("type");
+    if (requestedType === "friend" || requestedType === "recommendation") form.elements.type.value = requestedType;
+    document.querySelector("#contribution-tag-label").hidden = form.elements.type.value === "friend";
+  } catch (error) {
+    showMessage(authMessage, error.message);
+  }
 }
 
 async function init() {
+  initHeaderInteractions();
+  const page = document.body.dataset.page || "home";
   try {
-    const response = await fetch("/api/content");
-    if (!response.ok) throw new Error("网站内容暂时无法读取。");
-    content = await response.json();
-    document.title = `${content.siteName} · 个人导航`;
-    document.querySelector(".brand-copy strong").textContent = content.siteName;
-    const heroTitle = document.querySelector("#hero-title");
-    const titleLine = document.createElement("span");
-    titleLine.textContent = `${content.siteName}，`;
-    const subtitleLine = document.createElement("span");
-    subtitleLine.textContent = "把喜欢的世界收进来。";
-    heroTitle.replaceChildren(titleLine, document.createElement("br"), subtitleLine);
-    document.querySelector("#subtitle").textContent = content.subtitle;
-    document.querySelector("#announcement").textContent = content.announcement;
-    renderGroups();
-    renderRecommendations();
-    renderFriends();
-    applySections();
-    setupInteractions();
-    applyFilters();
-    updateClock();
-    setInterval(updateClock, 60_000);
+    const content = await api("/public-content");
+    if (page === "home") {
+      const latest = await api("/posts?sort=latest");
+      const popular = await api("/posts?sort=popular");
+      initHome(content);
+      document.querySelector("#latest-post-list").replaceChildren(...latest.slice(0, 4).map(articleCard));
+      document.querySelector("#popular-post-list").replaceChildren(...popular.slice(0, 4).map(articleCard));
+      setupHomeSearch(content, [...new Map([...latest, ...popular].map((post) => [post.id, post])).values()]);
+      return;
+    }
+    if (page === "navigation") {
+      const category = location.pathname.split("/").filter(Boolean)[1];
+      const groups = category ? content.groups.filter((group) => group.id === category) : content.groups;
+      initNavigationSearch(groups);
+    } else if (page === "recommendations") {
+      renderRecommendationCards(content.recommendations);
+    } else if (page === "friends") {
+      renderFriendCards(content.friends);
+    } else if (page === "blog") {
+      await initBlog();
+    } else if (page === "post") {
+      await initPost();
+    } else if (page === "contribute") {
+      await initContributionPage();
+    }
   } catch (error) {
-    showToast(error.message);
+    const target = document.querySelector("#page-message") || document.querySelector("#navigation-groups") || document.querySelector("#post-detail");
+    showMessage(target, error.message);
   }
 }
 
