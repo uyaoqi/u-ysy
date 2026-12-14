@@ -20,7 +20,7 @@
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
-html { scroll-behavior: smooth; scroll-padding-top: 92px; }
+html { overflow-x: clip; scroll-behavior: smooth; scroll-padding-top: 92px; }
 body { margin: 0; min-width: 320px; background: var(--paper); color: var(--ink); }
 button, input, select, textarea { font: inherit; }
 button, a, select { -webkit-tap-highlight-color: transparent; }
@@ -29,7 +29,7 @@ a { color: inherit; text-decoration: none; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid rgba(105, 126, 99, .32); outline-offset: 3px; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
 .page-glow { position: absolute; z-index: -1; pointer-events: none; filter: blur(1px); }
-.page-glow-one { width: 520px; height: 520px; top: 110px; right: -210px; border-radius: 50%; background: radial-gradient(circle, rgba(233, 221, 204, .36), transparent 68%); }
+.page-glow-one { width: 520px; height: 520px; top: 110px; right: 0; border-radius: 50%; background: radial-gradient(circle, rgba(233, 221, 204, .36), transparent 68%); }
 .page-glow-two { width: 360px; height: 360px; top: 810px; left: -180px; border-radius: 50%; background: radial-gradient(circle, rgba(224, 231, 218, .48), transparent 68%); }
 
 .topbar { height: 80px; width: min(1200px, calc(100% - 72px)); margin: 0 auto; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(226, 224, 218, .72); }
@@ -75,7 +75,7 @@ h1, h2, p { margin-top: 0; }
 .note-avatar { height: 21px; width: 21px; display: grid; place-items: center; border-radius: 50%; color: #fff; background: #b4a38c; font-family: var(--serif); font-size: 10px; }
 .note-divider { height: 12px; width: 1px; background: #d9d7d0; margin: 0 2px; }
 
-.hero-art { position: relative; height: 330px; width: 100%; max-width: 470px; justify-self: end; }
+.hero-art { position: relative; height: 330px; width: 100%; max-width: 470px; justify-self: end; overflow: clip; }
 .art-orbit { position: absolute; left: 50%; top: 50%; border: 1px solid rgba(193, 184, 165, .36); border-radius: 50%; transform: translate(-50%, -50%) rotate(-24deg); }
 .orbit-one { width: 365px; height: 225px; }
 .orbit-two { width: 300px; height: 280px; transform: translate(-50%, -50%) rotate(35deg); border-color: rgba(194, 198, 180, .38); }
@@ -294,7 +294,7 @@ body.dark-mode { --paper: #252724; --paper-soft: #2d302c; --card: rgba(48, 51, 4
 @media (max-width: 900px) {
   .topbar, main, .footer { width: calc(100% - 48px); }
   .hero { padding-left: 13px; padding-right: 0; }
-  .hero-art { transform: scale(.9); transform-origin: center right; }
+  .hero-art { transform: scale(.88); transform-origin: center right; }
   .search-section { padding-left: 13px; padding-right: 13px; }
   .content-layout { grid-template-columns: 180px minmax(0, 1fr); gap: 20px; }
   .friend-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
