@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#f8f7f4">
-  <title>内容管理 · 拾光</title>
+  <title>管理员登录 · 时光鸡</title>
   <link rel="stylesheet" href="/styles.css">
   <script src="/admin.js" defer></script>
 </head>
@@ -14,10 +14,10 @@
   <main class="admin-shell">
     <a class="admin-brand" href="/">
       <span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 3.8 25.7 16l12.5 5-12.5 5L21 38.2 16.3 26l-12.5-5 12.5-5L21 3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="21" cy="21" r="3.1" fill="currentColor"/></svg></span>
-      <span class="brand-copy"><strong>拾光 <span>/ 内容工作室</span></strong><small>PERSONAL WEB GARDEN</small></span>
+      <span class="brand-copy"><strong>时光鸡 <span>/ 内容工作室</span></strong><small>PERSONAL WEB GARDEN</small></span>
     </a>
 
-    <section id="login-panel" class="login-panel" hidden>
+    <section id="login-panel" class="login-panel">
       <span class="admin-eyebrow">WELCOME BACK, GARDENER</span>
       <h1>欢迎回来。</h1>
       <p>登录后，就可以照料你的小小网站。</p>
@@ -31,47 +31,7 @@
       </form>
       <a class="back-home" href="/">← 回到导航页</a>
     </section>
-
-    <section id="editor-panel" class="editor-panel" hidden>
-      <div class="editor-heading">
-        <div><span class="admin-eyebrow">YOUR LITTLE CORNER OF THE WEB</span><h1>内容工作室</h1><p>每一次保存，都会温柔地更新到首页。</p></div>
-        <div class="editor-actions"><a class="button button-soft" href="/">预览首页 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></a><button id="logout-button" class="button button-outline" type="button">退出登录</button></div>
-      </div>
-
-      <form id="content-form">
-        <section class="editor-card">
-          <div class="editor-card-heading"><span class="editor-number">01</span><div><h2>首页小名片</h2><p>给你的网站取个名字，再写一句欢迎的话。</p></div></div>
-          <div class="field-grid">
-            <label>网站名称<input name="siteName" maxlength="60" required></label>
-            <label>首页副标题<input name="subtitle" maxlength="180" required></label>
-            <label class="full-field">顶部小公告<input name="announcement" maxlength="240" required></label>
-          </div>
-        </section>
-
-        <section class="editor-card">
-          <div class="editor-card-heading"><span class="editor-number">02</span><div><h2>选择首页展示内容</h2><p>不想展示的区域，轻轻关掉就好。</p></div></div>
-          <div class="visibility-options">
-            <label class="visibility-toggle"><span><strong>灵感导航</strong><small>分类和常用网站</small></span><input type="checkbox" name="showNavigation"><i></i></label>
-            <label class="visibility-toggle"><span><strong>站长推荐</strong><small>亲测好用的小工具</small></span><input type="checkbox" name="showRecommendations"><i></i></label>
-            <label class="visibility-toggle"><span><strong>友链小屋</strong><small>有趣的朋友们</small></span><input type="checkbox" name="showFriends"><i></i></label>
-          </div>
-        </section>
-
-        <section class="editor-card">
-          <div class="editor-card-heading"><span class="editor-number">03</span><div><h2>编辑导航分类</h2><p>每个分类里放一组网站。名称、描述、图标名称和网址都可以修改。</p></div></div>
-          <label class="json-field">导航分组 JSON<textarea name="groups" rows="18" spellcheck="false" required></textarea><small>字段示例：id、title、icon、items；单个链接字段为 name、description、url、icon、tag。</small></label>
-        </section>
-
-        <section class="editor-card">
-          <div class="editor-card-heading"><span class="editor-number">04</span><div><h2>站长推荐与友链</h2><p>用 JSON 列表管理卡片内容，网址请填写完整的 https:// 或 http:// 地址。</p></div></div>
-          <label class="json-field">站长推荐 JSON<textarea name="recommendations" rows="10" spellcheck="false" required></textarea><small>每项填写 name、description、url、icon、tag。</small></label>
-          <label class="json-field">友链 JSON<textarea name="friends" rows="10" spellcheck="false" required></textarea><small>每项填写 name、description、url、category。</small></label>
-        </section>
-
-        <div class="editor-savebar"><span id="save-message" role="status">修改只会在点击保存后生效。</span><button class="button button-primary" type="submit">保存并更新首页 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
-      </form>
-    </section>
-    <footer class="admin-footer"><span>拾光 · 内容工作室</span><span>用一点点心意制作 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></footer>
+    <footer class="admin-footer"><span>时光鸡 · 内容工作室</span><span>用一点点心意制作 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 4.1-8.8 10-8.8 10s-8.8-5.9-8.8-10A4.6 4.6 0 0 1 12 6.1a4.6 4.6 0 0 1 8.8 2.7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></footer>
   </main>
 </body>
 </html>

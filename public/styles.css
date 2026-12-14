@@ -289,6 +289,64 @@ body.dark-mode { --paper: #252724; --paper-soft: #2d302c; --card: rgba(48, 51, 4
 .editor-savebar > span { color: #96978e; font-size: 9px; }
 .editor-footer, .admin-footer { display: flex; justify-content: space-between; padding-top: 18px; color: #aaa9a1; font-size: 9px; }
 .admin-footer span:last-child { color: #aaa9a1; }
+.admin-shell-wide { width: min(1180px, calc(100% - 48px)); }
+.admin-workspace { display: grid; grid-template-columns: 215px minmax(0, 1fr); align-items: start; gap: 18px; }
+.admin-sidebar, .admin-main-panel { min-width: 0; border: 1px solid #e7e5de; border-radius: 9px; background: rgba(255,255,255,.72); }
+.admin-sidebar { position: sticky; top: 20px; padding: 17px 12px 12px; }
+.admin-sidebar-title { display: grid; gap: 4px; padding: 0 8px 14px; color: #5c6057; font-size: 11px; font-weight: 600; }
+.admin-sidebar-title small { color: #a3a39b; font-size: 7px; font-weight: 400; letter-spacing: .14em; }
+.admin-module-nav { display: grid; gap: 4px; }
+.admin-module-nav a { min-height: 38px; display: flex; align-items: center; gap: 9px; padding: 0 9px; border-radius: 6px; color: #83857d; font-size: 10px; transition: background .2s, color .2s; }
+.admin-module-nav a:hover, .admin-module-nav a[aria-current="page"] { color: #586d52; background: #edf1e9; }
+.admin-module-nav svg, .admin-sidebar-home svg { width: 15px; height: 15px; flex: 0 0 15px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.admin-workspace .button svg { fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.admin-sidebar-home { display: flex; align-items: center; gap: 8px; margin: 14px 5px 1px; padding: 12px 5px 1px; border-top: 1px solid #efede8; color: #92948b; font-size: 9px; }
+.admin-sidebar-home svg { margin-left: auto; }
+.admin-main-panel { padding: 21px; }
+.module-heading { align-items: flex-start; margin-bottom: 18px; }
+.module-heading h1 { margin: 8px 0 5px; font-size: 21px; }
+.module-heading p { max-width: 540px; line-height: 1.7; }
+.module-heading .editor-actions { flex: 0 0 auto; }
+.module-form .editor-card { margin-bottom: 0; }
+.module-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 3px 15px; }
+.module-fields label { display: block; color: #777970; font-size: 10px; }
+.module-fields input { width: 100%; margin: 7px 0 15px; padding: 11px 12px; border: 1px solid #e7e5df; border-radius: 6px; color: #52544d; background: rgba(255,255,255,.82); font-size: 11px; }
+.module-field-wide { grid-column: 1 / -1; }
+.module-visibility { grid-template-columns: 1fr; }
+.module-form .json-field textarea { min-height: 340px; }
+.module-form .editor-savebar { margin-top: 12px; }
+.admin-main-panel .editor-card-heading p { line-height: 1.6; }
+.admin-body .admin-footer { padding-bottom: 2px; }
+
+@media (max-width: 900px) {
+  .admin-shell-wide { width: calc(100% - 36px); }
+  .admin-workspace { grid-template-columns: 185px minmax(0, 1fr); gap: 12px; }
+  .admin-main-panel { padding: 16px; }
+}
+@media (max-width: 680px) {
+  .admin-shell, .admin-shell-wide { width: calc(100% - 28px); padding-top: 20px; }
+  .admin-brand { margin-bottom: 20px; }
+  .admin-workspace { display: flex; flex-direction: column; gap: 12px; }
+  .admin-sidebar { position: static; width: 100%; padding: 12px; }
+  .admin-sidebar-title { padding-bottom: 10px; }
+  .admin-module-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .admin-module-nav a { min-width: 0; gap: 6px; padding: 0 6px; font-size: 9px; }
+  .admin-module-nav svg { width: 13px; height: 13px; flex-basis: 13px; }
+  .admin-sidebar-home { margin-top: 9px; padding-top: 9px; }
+  .admin-main-panel { width: 100%; padding: 14px; }
+  .module-heading { gap: 8px; }
+  .module-heading h1 { font-size: 18px; }
+  .module-heading p { max-width: 220px; font-size: 9px; }
+  .module-heading .editor-actions .button { min-height: 34px; padding: 0 9px; font-size: 9px; }
+  .module-fields { grid-template-columns: 1fr; }
+  .module-field-wide { grid-column: auto; }
+  .module-form .editor-card { padding: 15px 13px; }
+  .module-form .json-field textarea { min-height: 300px; padding: 9px; font-size: 9px; }
+  .module-visibility { gap: 7px; }
+  .module-form .editor-savebar { align-items: flex-start; }
+  .module-form .editor-savebar > span { max-width: 110px; line-height: 1.6; }
+  .module-form .editor-savebar .button { padding: 0 11px; white-space: nowrap; }
+}
 
 @media (min-width: 1300px) { main, .footer { width: min(1120px, calc(100% - 100px)); } }
 @media (max-width: 900px) {

@@ -27,7 +27,7 @@ after(async () => {
   if (tempDirectory) await rm(tempDirectory, { recursive: true, force: true });
 });
 
-test("serves the public page and only the configured admin page path", async () => {
+test("serves the public page and protects each admin module behind the configured path", async () => {
   const home = await fetch(baseUrl);
   assert.equal(home.status, 200);
   assert.match(await home.text(), /灵感导航/);
@@ -35,7 +35,11 @@ test("serves the public page and only the configured admin page path", async () 
   const admin = await fetch(`${baseUrl}/private-garden`);
   assert.equal(admin.status, 200);
   assert.match(await admin.text(), /内容工作室/);
+  const protectedPage = await fetch(`${baseUrl}/private-garden/home-card`, { redirect: "manual" });
+  assert.equal(protectedPage.status, 303);
+  assert.equal(protectedPage.headers.get("location"), "/private-garden");
   assert.equal((await fetch(`${baseUrl}/admin.html`)).status, 404);
+  assert.equal((await fetch(`${baseUrl}/admin-pages/home-card.html`)).status, 404);
 });
 
 test("rejects content writes without an authenticated session", async () => {
@@ -62,6 +66,17 @@ test("authenticates, enforces same-origin CSRF checks, validates and persists co
   });
   assert.equal(login.status, 200);
   const cookie = login.headers.get("set-cookie").split(";")[0];
+  for (const [slug, heading] of [
+    ["home-card", "首页小卡片"],
+    ["visibility", "首页展示内容"],
+    ["navigation", "编辑导航分类"],
+    ["recommendations", "站长推荐"],
+    ["friends", "友链管理"]
+  ]) {
+    const modulePage = await fetch(`${baseUrl}/private-garden/${slug}`, { headers: { Cookie: cookie } });
+    assert.equal(modulePage.status, 200);
+    assert.match(await modulePage.text(), new RegExp(heading));
+  }
   const session = await fetch(`${baseUrl}/api/session`, { headers: { Cookie: cookie } });
   const { csrfToken } = await session.json();
   const existing = await (await fetch(`${baseUrl}/api/content`)).json();

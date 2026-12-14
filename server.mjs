@@ -11,6 +11,13 @@ const SESSION_TTL_MS = 8 * 60 * 60 * 1000;
 const MAX_BODY_BYTES = 512 * 1024;
 const RATE_WINDOW_MS = 15 * 60 * 1000;
 const RATE_LIMIT = 8;
+const ADMIN_PAGE_FILES = new Map([
+  ["home-card", "home-card.html"],
+  ["visibility", "visibility.html"],
+  ["navigation", "navigation.html"],
+  ["recommendations", "recommendations.html"],
+  ["friends", "friends.html"]
+]);
 const MIME_TYPES = {
   ".css": "text/css; charset=utf-8",
   ".html": "text/html; charset=utf-8",
@@ -286,8 +293,19 @@ function createApplication({ username, password, adminPath, contentFile = CONTEN
       if (pathname === adminPath || pathname === `${adminPath}/`) {
         return serveFile(response, path.join(PUBLIC_DIR, "admin.html"), request.method);
       }
+      if (pathname.startsWith(`${adminPath}/`)) {
+        const page = pathname.slice(adminPath.length + 1).replace(/\/+$/, "");
+        const fileName = ADMIN_PAGE_FILES.get(page);
+        if (!fileName) return sendJson(response, 404, { error: "没有找到这个管理页面。" });
+        if (!getSession(request)) {
+          response.writeHead(303, { Location: adminPath, "Cache-Control": "no-store" });
+          return response.end();
+        }
+        return serveFile(response, path.join(PUBLIC_DIR, "admin-pages", fileName), request.method);
+      }
       const filePath = pathname === "/" ? "index.html" : pathname.slice(1);
-      if (filePath === "admin.html" || filePath.includes("..") || filePath.includes("\\")) {
+      if (filePath === "admin.html" || filePath.startsWith("admin-pages/")
+        || filePath.includes("..") || filePath.includes("\\")) {
         return sendJson(response, 404, { error: "没有找到这个页面。" });
       }
       return serveFile(response, path.join(PUBLIC_DIR, filePath), request.method);
@@ -342,6 +360,6 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const port = Number(process.env.PORT || 3000);
   const host = process.env.HOST || "0.0.0.0";
   const server = await app.listen(port, host);
-  console.log(`拾光导航已启动：http://${host}:${server.address().port}`);
+  console.log(`时光鸡已启动：http://${host}:${server.address().port}`);
   console.log(`管理入口：${process.env.ADMIN_PATH || "/studio"}`);
 }

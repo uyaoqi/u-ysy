@@ -1,4 +1,4 @@
-# 拾光 · 个人导航
+# 时光鸡 · 个人导航
 
 一个无需第三方运行时依赖的个人导航网站，包含公开首页、可配置的管理员入口，以及可修改并持久化的导航分类、站长推荐、友链和首页展示开关。
 
@@ -26,7 +26,7 @@ NODE_ENV=development
 npm run dev
 ```
 
-首页地址为 `http://localhost:3000`，后台入口为 `.env` 中的 `ADMIN_PATH`（上例为 `/studio`）。管理员登录后，可以修改首页文案、开关各内容区域，并编辑导航分组、推荐工具和友链。数据保存在 `data/site-content.json`。
+首页地址为 `http://localhost:3000`，后台入口为 `.env` 中的 `ADMIN_PATH`（上例为 `/studio`）。后台登录后，每个内容模块均有独立页面：`home-card`、`visibility`、`navigation`、`recommendations`、`friends`。各模块修改的数据保存在 `data/site-content.json`。
 
 ## 对外部署
 

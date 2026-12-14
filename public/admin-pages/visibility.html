@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>首页展示内容 · 时光鸡内容工作室</title>
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/admin.js" defer></script>
+</head>
+<body class="admin-body">
+  <div class="admin-backdrop"></div>
+  <main class="admin-shell admin-shell-wide">
+    <a class="admin-brand" href="/"><span class="brand-mark"><svg viewBox="0 0 42 42" aria-hidden="true"><path d="M21 3.8 25.7 16l12.5 5-12.5 5L21 38.2 16.3 26l-12.5-5 12.5-5L21 3.8Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="21" cy="21" r="3.1" fill="currentColor"/></svg></span><span class="brand-copy"><strong>时光鸡 <span>/ 内容工作室</span></strong><small>PERSONAL WEB GARDEN</small></span></a>
+    <div class="admin-workspace">
+      <aside class="admin-sidebar">
+        <div class="admin-sidebar-title">内容管理 <small>CONTENT STUDIO</small></div>
+        <nav class="admin-module-nav" aria-label="管理模块">
+          <a data-admin-route="home-card"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8m-8 4h8m-8 4h4"/></svg><span>首页小卡片</span></a>
+          <a data-admin-route="visibility"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.2-6 9-6 9 6 9 6-3.2 6-9 6-9-6-9-6Z"/><circle cx="12" cy="12" r="2.5"/></svg><span>首页展示内容</span></a>
+          <a data-admin-route="navigation"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h14M5 12h14M5 19h14"/><circle cx="8" cy="5" r="1.4" fill="currentColor"/><circle cx="16" cy="12" r="1.4" fill="currentColor"/><circle cx="10" cy="19" r="1.4" fill="currentColor"/></svg><span>编辑导航分类</span></a>
+          <a data-admin-route="recommendations"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg><span>站长推荐</span></a>
+          <a data-admin-route="friends"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0m1-4a4 4 0 0 1 5 4"/></svg><span>友链管理</span></a>
+        </nav>
+        <a class="admin-sidebar-home" href="/">返回导航首页 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></a>
+      </aside>
+      <section class="admin-main-panel">
+        <header class="editor-heading module-heading">
+          <div><span class="admin-eyebrow">HOMEPAGE SECTIONS</span><h1>首页展示内容</h1><p>选择哪些内容模块要在公开首页中出现。</p></div>
+          <div class="editor-actions"><button id="logout-button" class="button button-outline" type="button">退出登录</button></div>
+        </header>
+        <form id="module-form" data-module-form="visibility">
+          <section class="editor-card">
+            <div class="editor-card-heading"><span class="editor-number">02</span><div><h2>展示区域开关</h2><p>关闭的区域不会出现在首页，也会从顶部快捷导航中隐藏。</p></div></div>
+            <div class="visibility-options module-visibility">
+              <label class="visibility-toggle"><span><strong>灵感导航</strong><small>分类和常用网站</small></span><input type="checkbox" name="showNavigation"><i></i></label>
+              <label class="visibility-toggle"><span><strong>站长推荐</strong><small>亲测好用的小工具</small></span><input type="checkbox" name="showRecommendations"><i></i></label>
+              <label class="visibility-toggle"><span><strong>友链小屋</strong><small>有趣的朋友们</small></span><input type="checkbox" name="showFriends"><i></i></label>
+            </div>
+          </section>
+          <div class="editor-savebar"><span id="save-message" role="status">修改只会在点击保存后生效。</span><button class="button button-primary" type="submit">保存此页面 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg></button></div>
+        </form>
+      </section>
+    </div>
+    <footer class="admin-footer"><span>时光鸡 · 内容工作室</span><span>修改只影响当前管理模块</span></footer>
+  </main>
+</body>
+</html>
